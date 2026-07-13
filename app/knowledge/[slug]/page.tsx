@@ -1,0 +1,6 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { requireOwner } from "@/lib/owner";
+import { backlinks,extractWikiLinks,getKnowledge } from "@/lib/knowledge";
+export const dynamic="force-dynamic";
+export default async function KnowledgeNote({params}:{params:Promise<{slug:string}>}){const{slug}=await params,user=await requireOwner(`/knowledge/${slug}`),note=await getKnowledge(slug,user.email);if(!note)notFound();const incoming=await backlinks(note.title,user.email),links=extractWikiLinks(note.body);return <div className="protected-shell"><header className="protected-header"><Link className="brand" href="/knowledge">← 知识花园</Link><Link href="/studio">编辑条目</Link></header><article className="reader"><p className="eyebrow">PRIVATE NOTE · {new Date(note.updated_at).toLocaleDateString("zh-CN")}</p><h1>{note.title}</h1><div className="reader-body">{note.body.split("\n").map((line,i)=><p key={i}>{line}</p>)}</div>{links.length>0&&<section className="links"><h2>连接到</h2>{links.map(link=><span key={link}>[[{link}]]</span>)}</section>}<section className="links"><h2>反向链接</h2>{incoming.length?incoming.map(item=><Link href={`/knowledge/${item.slug}`} key={item.id}>← {item.title}</Link>):<p>还没有其他条目连接到这里。</p>}</section></article></div>}

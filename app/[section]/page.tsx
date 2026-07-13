@@ -1,0 +1,6 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { listPublished } from "@/lib/posts";
+export const dynamic="force-dynamic";
+const sections={photo:{label:"影像",intro:"用照片保存光线、路途与日常的温度。"},video:{label:"Vlog",intro:"流动的城市、旅途和生活片段。"},diary:{label:"日记",intro:"写给当下，也写给未来的自己。"},development:{label:"开发记录",intro:"构建、试错，以及理解技术的过程。"}} as const;
+export default async function SectionPage({params}:{params:Promise<{section:string}>}){const{section}=await params;const info=sections[section as keyof typeof sections];if(!info)notFound();const posts=await listPublished(section);return <div className="archive-shell"><header className="site-header"><Link className="brand" href="/">林间手记 <i>Smoke Li</i></Link><Link href="/">返回首页</Link></header><main className="archive"><p className="eyebrow">PUBLIC ARCHIVE · {section.toUpperCase()}</p><h1>{info.label}</h1><p className="archive-intro">{info.intro}</p><div className="archive-list">{posts.length?posts.map(post=><Link className="archive-item" href={`/post/${post.slug}`} key={post.id}><span>{new Date(post.created_at).toLocaleDateString("zh-CN")}</span><div><h2>{post.title}</h2><p>{post.excerpt}</p></div><b>阅读 →</b></Link>):<div className="empty"><h2>这里正在生长</h2><p>第一篇内容发布后，会出现在这里。</p><Link href="/studio">去写作后台 →</Link></div>}</div></main></div>}

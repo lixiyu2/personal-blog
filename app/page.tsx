@@ -11,7 +11,7 @@ export default function Home() {
     <header className="site-header">
       <Link className="brand" href="/">林间手记 <i>Smoke Li</i></Link>
       <nav aria-label="主导航">
-        <Link href="/#images">影像</Link><Link href="/#vlog">Vlog</Link><Link href="/#diary">日记</Link><Link href="/#dev">开发记录</Link>
+        <Link href="/photo">影像</Link><Link href="/video">Vlog</Link><Link href="/diary">日记</Link><Link href="/development">开发记录</Link>
         <Link className="private-link" href="/knowledge">知识库 ↗</Link>
       </nav>
     </header>
