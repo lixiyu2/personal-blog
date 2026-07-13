@@ -1,0 +1,6 @@
+import { env } from "cloudflare:workers";
+import { ensurePosts,type StoredPost } from "@/lib/posts";
+export function extractWikiLinks(body:string){return[...body.matchAll(/\[\[([^\]]+)\]\]/g)].map(match=>match[1].trim())}
+export async function listKnowledge(ownerEmail:string,query=""){await ensurePosts();const like=`%${query}%`;return (await env.DB.prepare("SELECT id,slug,title,excerpt,body,type,status,visibility,tags,featured,created_at,updated_at FROM posts WHERE owner_email = ? AND type = 'knowledge' AND (title LIKE ? OR body LIKE ? OR tags LIKE ?) ORDER BY updated_at DESC").bind(ownerEmail,like,like,like).all<StoredPost>()).results}
+export async function getKnowledge(slug:string,ownerEmail:string){await ensurePosts();return env.DB.prepare("SELECT id,slug,title,excerpt,body,type,status,visibility,tags,featured,created_at,updated_at FROM posts WHERE slug = ? AND owner_email = ? AND type = 'knowledge' LIMIT 1").bind(slug,ownerEmail).first<StoredPost>()}
+export async function backlinks(title:string,ownerEmail:string){await ensurePosts();return (await env.DB.prepare("SELECT id,slug,title,excerpt,body,type,status,visibility,tags,featured,created_at,updated_at FROM posts WHERE owner_email = ? AND type = 'knowledge' AND body LIKE ? ORDER BY updated_at DESC").bind(ownerEmail,`%[[${title}]]%`).all<StoredPost>()).results}

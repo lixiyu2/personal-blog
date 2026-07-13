@@ -1,0 +1,5 @@
+import { env } from "cloudflare:workers";
+import { getChatGPTUser } from "@/app/chatgpt-auth";
+import { isOwner } from "@/lib/owner";
+import { ensureMedia,type MediaRecord } from "@/lib/media";
+export async function GET(_:Request,{params}:{params:Promise<{id:string}>}){const{id}=await params;await ensureMedia();const media=await env.DB.prepare("SELECT id,object_key,name,content_type,visibility,owner_email,external_url FROM post_media WHERE id = ? LIMIT 1").bind(id).first<MediaRecord>();if(!media)return new Response("Not found",{status:404});if(media.visibility==="owner"){const user=await getChatGPTUser();if(!user||!isOwner(user.email)||user.email.toLowerCase()!==media.owner_email.toLowerCase())return new Response("Not found",{status:404})}if(media.external_url)return Response.redirect(media.external_url);const object=await env.MEDIA.get(media.object_key);if(!object)return new Response("Not found",{status:404});return new Response(object.body,{headers:{"content-type":media.content_type,"cache-control":media.visibility==="public"?"public, max-age=86400":"private, no-store"}})}
